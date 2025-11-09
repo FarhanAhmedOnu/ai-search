@@ -4,7 +4,7 @@ import requests
 def simple_weather_search():
     """Simple example that combines search and LLM"""
     # Search for weather info
-    search_query = "current weather Dhaka Bangladesh"
+    search_query = "Today's weather Dhaka Bangladesh"
     try:
         response = requests.get(
             "https://api.duckduckgo.com/",
