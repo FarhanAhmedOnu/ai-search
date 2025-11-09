@@ -1,0 +1,6 @@
+requests
+langchain
+langchain-community
+duckduckgo-search
+fastapi
+uvicorn
