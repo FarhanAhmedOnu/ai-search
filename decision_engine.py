@@ -10,6 +10,8 @@ def needs_web_search(user_query: str) -> bool:
     If it is common knowledge then answer 'no'.
     Reply only with "yes" or "no" and nothing else.
     Answer "yes" if a web search is needed, otherwise answer "no".
+    -If the user user is asking for current events, recent news, or specific data, answer "yes".
+    -if the user is asking for genral knowledge that you know, answer "no".
     """
     
     try:
