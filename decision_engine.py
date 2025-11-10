@@ -12,18 +12,55 @@ def needs_web_search(user_query: str) -> bool:
     need_search = ollama_chat(check_prompt).lower().strip()
     return "yes" in need_search
 
+def generate_search_keywords(user_query: str) -> str:
+    """Generate optimal search keywords based on the user query."""
+    keyword_prompt = f"""
+    The user asked: "{user_query}"
+    
+    Analyze this query and generate the most effective search keywords to find relevant, up-to-date information.
+    Consider:
+    - Main topics and entities
+    - Specific terms that would yield precise results
+    - Current events or trending aspects if relevant
+    
+    Provide only 1-3 concise search queries that would work well in a search engine.
+    Format your response as a simple list, one query per line, without any numbering or bullet points.
+    """
+    
+    print("\n[STEP 2a] Generating optimal search keywords...\n")
+    keywords_response = ollama_chat(keyword_prompt).strip()
+    
+    # Extract the first line or use the entire response as fallback
+    lines = [line.strip() for line in keywords_response.split('\n') if line.strip()]
+    if lines:
+        primary_keywords = lines[0]
+        print(f"[INFO] Using search keywords: '{primary_keywords}'")
+        return primary_keywords
+    else:
+        print(f"[INFO] Using original query as search keywords: '{user_query}'")
+        return user_query
+
 def generate_answer_with_search(user_query: str) -> str:
-    """Generate answer using web search results."""
-    search_results = search_web(user_query)
+    """Generate answer using web search results with optimized keywords."""
+    # Generate better search keywords
+    search_keywords = generate_search_keywords(user_query)
+    
+    # Perform search with optimized keywords
+    search_results = search_web(search_keywords)
     joined_results = "\n".join(search_results)
     time.sleep(1)
     
     answer_prompt = f"""
     The user asked: "{user_query}"
-    Here are the latest web search results:
+    
+    Here are the web search results for relevant information:
     {joined_results}
-    Please write a clear, factual, and well-structured answer using both your knowledge and the search info. Always use English.
+    
+    Please provide a comprehensive, accurate, and well-structured answer using both your knowledge and the search results.
+    Focus on being factual and up-to-date. Always respond in English.
     """
+    
+    print("\n[STEP 3] Generating final answer using model + web info...\n")
     return ollama_chat(answer_prompt)
 
 def generate_answer_directly(user_query: str) -> str:
