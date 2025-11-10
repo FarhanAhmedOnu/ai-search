@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ollama Smart Assistant</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex justify-center items-start pt-20">
+
+  <div class="w-full max-w-2xl bg-slate-800 shadow-2xl rounded-xl p-8">
+    <h1 class="text-3xl font-bold text-center text-emerald-400"> Ollama Smart Assistant</h1>
+    <p class="text-center text-slate-400 mt-2 text-sm">
+      Ask anything — the assistant decides if it needs the web or can answer directly!
+    </p>
+
+    <div class="mt-6">
+      <textarea id="userQuery"
+        class="w-full bg-slate-700 text-slate-100 rounded-lg p-4 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+        rows="4"
+        placeholder="Enter your question here..."></textarea>
+      <button id="askBtn"
+        class="mt-4 w-full bg-emerald-500 hover:bg-emerald-600 text-slate-900 font-semibold py-3 rounded-lg transition">
+        Ask
+      </button>
+    </div>
+
+    <div id="output" class="mt-8 hidden">
+      <div id="steps" class="space-y-2"></div>
+      <div id="answer" class="mt-6 p-5 rounded-lg border-l-4 border-emerald-400 bg-slate-700 hidden"></div>
+    </div>
+  </div>
+
+  <script>
+    const askBtn = document.getElementById("askBtn");
+    const userQuery = document.getElementById("userQuery");
+    const output = document.getElementById("output");
+    const stepsDiv = document.getElementById("steps");
+    const answerDiv = document.getElementById("answer");
+
+    askBtn.addEventListener("click", async () => {
+      const query = userQuery.value.trim();
+      if (!query) return alert("Please enter a question.");
+
+      output.classList.remove("hidden");
+      stepsDiv.innerHTML = `<p class='text-sm text-slate-400 italic'>Processing...</p>`;
+      answerDiv.classList.add("hidden");
+      answerDiv.innerHTML = "";
+
+      const response = await fetch("/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query })
+      });
+
+      const data = await response.json();
+      if (data.error) {
+        stepsDiv.innerHTML = `<p class='text-red-400 font-medium'>${data.error}</p>`;
+        return;
+      }
+
+      // Show steps
+      stepsDiv.innerHTML = data.steps
+        .map(step => `<div class="p-3 bg-slate-700 rounded-md text-sm">${step}</div>`)
+        .join("");
+
+      // Show final answer
+      answerDiv.classList.remove("hidden");
+      answerDiv.innerHTML = `
+        <h3 class="text-lg font-semibold text-emerald-400 mb-2">Final Answer:</h3>
+        <p class="text-slate-200 leading-relaxed">${data.answer}</p>
+      `;
+    });
+  </script>
+
+</body>
+</html>
