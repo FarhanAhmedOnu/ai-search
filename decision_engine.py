@@ -3,14 +3,30 @@ from ollama_client import ollama_chat
 from search_engine import search_web
 
 def needs_web_search(user_query: str) -> bool:
-    """Determine if the user query requires web search."""
+    """Determine if the user query requires a web search."""
     check_prompt = f"""
     You are an AI assistant. The user asked: "{user_query}"
-    Decide if the question requires a web search for up-to-date or factual info.
+    Decide if the question requires a web search for up-to-date or factual info. 
+    If it is common knowledge then answer 'no'.
     Reply only with "yes" or "no" and nothing else.
+    Answer "yes" if a web search is needed, otherwise answer "no".
     """
-    need_search = ollama_chat(check_prompt).lower().strip()
-    return "yes" in need_search
+    
+    try:
+        response = ollama_chat(check_prompt).strip().lower()
+    except Exception as e:
+        print(f"[ERROR] ollama_chat failed: {e}")
+        return False  # Fallback to safe default
+
+    if response == "yes":
+        return True
+    elif response == "no":
+        return False
+    else:
+        # Handle unexpected output gracefully
+        print(f"[WARN] Unexpected model response: {response!r}. Defaulting to no web search.")
+        return False
+
 
 def generate_search_keywords(user_query: str) -> str:
     """Generate optimal search keywords based on the user query."""
